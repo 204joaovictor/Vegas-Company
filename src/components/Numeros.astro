@@ -1,0 +1,66 @@
+---
+import { resultados } from '@/data/site';
+const { faturamento, visualizacoes, depoimento } = resultados;
+---
+<section class="secao fundo-limao" id="resultados" aria-labelledby="t-resultados">
+  <div class="miolo grade">
+    <p class="rotulo">Resultados</p>
+    <h2 id="t-resultados">O alcance do nosso trabalho</h2>
+    <p class="maior">
+      <strong><span class="so-leitor">Mais de R$ 7,9 milhões</span><span aria-hidden="true" data-contar={faturamento.valor} data-prefixo="+R$ ">+R$ {faturamento.valor.toLocaleString('pt-BR')}</span></strong>
+      <span class="legenda">{faturamento.legenda}</span>
+    </p>
+    <p class="menor">
+      <strong><span class="so-leitor">Mais de 4,5 milhões</span><span aria-hidden="true" data-contar={visualizacoes.valor} data-prefixo="+">+{visualizacoes.valor.toLocaleString('pt-BR')}</span></strong>
+      <span class="legenda">{visualizacoes.legenda}</span>
+    </p>
+    <figure>
+      <blockquote>“{depoimento.texto}”</blockquote>
+      <figcaption>{depoimento.autor}, {depoimento.empresa}</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4.5vw, 4rem) var(--calha); }
+  .rotulo { grid-column: 1 / -1; margin-bottom: -1.4rem; }
+  h2 { grid-column: 1 / -1; font-size: var(--t3); }
+  strong { display: block; font: italic 800 1rem/0.98 var(--titulo); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .legenda { display: block; margin-top: 0.9rem; font-weight: 600; font-size: var(--t-lead); line-height: 1.4; }
+  .maior { grid-column: 1 / -1; }
+  .maior strong { font-size: clamp(1.9rem, 9.6vw, 9.25rem); }
+  .menor strong { font-size: clamp(1.9rem, 5vw, 4.5rem); }
+  figure { padding-inline-start: clamp(0rem, 3vw, 3rem); }
+  blockquote { font-size: clamp(1.3rem, 2.1vw, 1.9rem); line-height: 1.32; font-weight: 500; letter-spacing: -0.012em; }
+  figcaption { margin-top: 1rem; font-weight: 700; }
+  @media (max-width: 52rem) { .grade { grid-template-columns: 1fr; } figure { padding: 0; } }
+</style>
+<script>
+  // Conta de 0 ao valor uma única vez, quando o número aparece na tela.
+  // Sem script ou com movimento reduzido, o valor final já está no HTML.
+  const alvos = document.querySelectorAll<HTMLElement>('[data-contar]');
+  if (alvos.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const duracao = 2400;
+    const escrever = (alvo: HTMLElement, valor: number) => {
+      alvo.textContent = `${alvo.dataset.prefixo}${Math.round(valor).toLocaleString('pt-BR')}`;
+    };
+    const contar = (alvo: HTMLElement) => {
+      const total = Number(alvo.dataset.contar);
+      let inicio: number | undefined;
+      const quadro = (agora: number) => {
+        inicio ??= agora;
+        const p = Math.min((agora - inicio) / duracao, 1);
+        escrever(alvo, p === 1 ? total : total * (1 - (1 - p) ** 4));
+        if (p < 1) requestAnimationFrame(quadro);
+      };
+      requestAnimationFrame(quadro);
+    };
+    const olheiro = new IntersectionObserver((entradas) => {
+      for (const { isIntersecting, target } of entradas) {
+        if (!isIntersecting) continue;
+        olheiro.unobserve(target);
+        contar(target as HTMLElement);
+      }
+    }, { threshold: 0.6 });
+    alvos.forEach((alvo) => { escrever(alvo, 0); olheiro.observe(alvo); });
+  }
+</script>

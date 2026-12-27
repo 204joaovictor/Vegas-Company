@@ -1,0 +1,119 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Abertura from '@/components/Abertura.astro';
+import Laminas from '@/components/Laminas.astro';
+import Marcas from '@/components/Marcas.astro';
+import Reels from '@/components/Reels.astro';
+import Numeros from '@/components/Numeros.astro';
+import Equipe from '@/components/Equipe.astro';
+import Chamada from '@/components/Chamada.astro';
+import Botao from '@/components/Botao.astro';
+import { servicos, entregasEvento, linkWhatsapp, mensagens } from '@/data/site';
+import gabriel from '@/assets/equipe/gabriel.webp';
+import maos from '@/assets/eventos/casamento-maos.webp';
+---
+<Base titulo="Vegas Company: marketing, audiovisual e eventos" descricao="Conheça a Vegas Company. Estratégia, audiovisual, design, tráfego pago e cobertura de eventos." fundo="rosa" pagina="inicio">
+  <Abertura slot="abertura" />
+  <section class="inicio fundo-rosa">
+    <div class="miolo texto">
+      <p class="rotulo categoria">Marketing, audiovisual e eventos</p>
+      <h1><span class="linha">O futuro não se espera, </span><span class="linha">se constrói!</span></h1>
+      <div class="apoio">
+        <p class="lead">Estratégia, audiovisual, design, tráfego pago e cobertura de eventos, com um time só.</p>
+        <div class="acoes">
+          <Botao href={linkWhatsapp(mensagens.projeto)} tom="limao">Conversar sobre meu projeto</Botao>
+          <Botao href="/trabalhos/" tom="contorno">Ver trabalhos</Botao>
+        </div>
+      </div>
+    </div>
+    <Laminas />
+  </section>
+
+  <Reels titulo="Trabalhos da Vegas" verTodos />
+  <Marcas />
+  <Numeros />
+
+  <section class="secao servicos" aria-labelledby="t-servicos">
+    <div class="miolo grade-servicos">
+      <Picture src={gabriel} alt="Gabriel, da Vegas, operando uma câmera com estabilizador em um evento" formats={['avif']} fallbackFormat="webp" widths={[480, 720, 880]} sizes="(max-width: 52rem) 90vw, 38rem" />
+      <div>
+        <p class="rotulo">Serviços</p>
+        <h2 id="t-servicos">Seu time de marketing</h2>
+        <p class="lead suave">A Vegas reúne planejamento, criação e execução para que sua empresa seja vista, lembrada e escolhida pelo cliente certo.</p>
+        <div class="grupos">
+          {servicos.map((g) => (
+            <div>
+              <h3><a href={`/servicos/#${g.id}`}>{g.nome}</a></h3>
+              <ul>{g.itens.map((s) => <li>{s.nome}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <a class="link" href="/servicos/">Ver serviços e método</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao fundo-tinta" aria-labelledby="t-eventos">
+    <div class="miolo grade-eventos">
+      <div>
+        <p class="rotulo">Eventos</p>
+        <h2 id="t-eventos">O evento acaba. <br />O conteúdo continua.</h2>
+        <p class="lead suave">Registramos os principais momentos e produzimos conteúdo para levar a energia do evento às redes sociais e prolongar seu impacto.</p>
+        <ul>{entregasEvento.map((e) => <li>{e.nome}</li>)}</ul>
+        <a class="link" href="/eventos/">Ver cobertura de eventos</a>
+      </div>
+      <Picture src={maos} alt="Detalhe das mãos dos noivos em preto e branco" formats={['avif']} fallbackFormat="webp" widths={[480, 720, 900]} sizes="(max-width: 52rem) 90vw, 40rem" />
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="t-equipe">
+    <Equipe titulo="Quem está à frente da Vegas" />
+  </section>
+
+  <Chamada />
+</Base>
+<style>
+  /* Altura mínima, não fixa: em telas baixas a seção cresce em vez de as fotos invadirem a próxima. */
+  .inicio { min-height: max(34rem, min(80rem, 100svh - var(--topo))); display: grid; grid-template-rows: auto minmax(15rem, 1fr); }
+  .texto { display: grid; align-content: center; gap: clamp(1.5rem, 3.2vh, 2.5rem); padding-block: clamp(1.5rem, 4vh, 3.5rem) clamp(2rem, 4.5vh, 3.5rem); }
+  h1 { font-size: var(--t-inicio); }
+  .categoria {
+    width: fit-content;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid var(--limao);
+    color: var(--branco);
+    font-size: clamp(0.82rem, 1vw, 0.95rem);
+  }
+  .grade-servicos .rotulo, .grade-eventos .rotulo { margin-bottom: 0.6rem; }
+  .linha { display: block; }
+  /* Logo depois da abertura, o título sobe linha a linha e o apoio aparece em seguida. */
+  :global(html.estreia) .linha { animation: subir 0.8s var(--saida) backwards; }
+  :global(html.estreia) .linha + .linha { animation-delay: 0.1s; }
+  :global(html.estreia) .apoio { animation: chegar 0.6s ease-out 0.3s backwards; }
+  @keyframes subir { from { transform: translate(-0.19em, 1.1em); clip-path: inset(-10% -5% 110% -5%); } to { clip-path: inset(-10% -5% -25% -5%); } }
+  @keyframes chegar { from { opacity: 0; } }
+  .apoio { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem 3rem; flex-wrap: wrap; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .grade-servicos, .grade-eventos { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .grade-servicos > :global(picture), .grade-servicos > :global(picture img) { width: 100%; height: 100%; }
+  .grade-servicos :global(img) { object-fit: cover; object-position: 45% 50%; }
+  .lead { margin-block: 1.25rem 2rem; }
+  .grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--calha); margin-bottom: 1.5rem; }
+  .grupos li { padding-top: 0.6rem; }
+  .grupos a { display: inline-block; padding-block: 0.5rem; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .grupos a:hover { color: var(--rosa); }
+  .grade-eventos li { padding-block: 0.9rem; border-top: 1px solid var(--fio); font-weight: 600; }
+  .grade-eventos ul { margin-bottom: 1.25rem; }
+  @media (max-width: 52rem) { .grade-servicos, .grade-eventos { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) {
+    /* A mesma foto já está no topo e na equipe: no celular, sai daqui para a página ficar mais curta. */
+    .grade-servicos > :global(picture) { display: none; }
+    .grupos { grid-template-columns: 1fr; gap: 1.25rem; }
+    .grade-eventos li { padding-block: 0.7rem; }
+    .linha { display: inline; }
+    :global(html.estreia) .linha { animation: none; }
+    :global(html.estreia) h1 { animation: subir 0.8s var(--saida) backwards; }
+    .acoes, .acoes :global(.botao) { width: 100%; }
+  }
+</style>

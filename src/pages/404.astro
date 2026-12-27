@@ -1,0 +1,18 @@
+---
+import Base from '@/layouts/Base.astro';
+import Botao from '@/components/Botao.astro';
+---
+<Base titulo="Página não encontrada | Vegas Company" descricao="O endereço não existe ou mudou." fundo="rosa" indexar={false}>
+  <section class="fundo-rosa">
+    <div class="miolo">
+      <h1>Esta página não existe</h1>
+      <p class="lead">O endereço pode ter mudado. Volte ao início ou veja os trabalhos da Vegas.</p>
+      <div><Botao href="/" tom="limao">Ir para o início</Botao><Botao href="/trabalhos/" tom="contorno">Ver trabalhos</Botao></div>
+    </div>
+  </section>
+</Base>
+<style>
+  section { min-height: 70svh; display: grid; align-items: center; padding-block: 4rem; }
+  .lead { margin-block: 1.5rem 2rem; }
+  .miolo > div { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>

@@ -1,0 +1,21 @@
+---
+interface Props { href: string; tom?: 'rosa' | 'limao' | 'contorno' }
+const { href, tom = 'rosa' } = Astro.props;
+---
+<a href={href} class:list={['botao', tom]}><slot /></a>
+<style>
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 3.25rem; padding: 0.75rem 1.5rem;
+    font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+    border: 2px solid transparent; border-radius: 0.3rem;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--saida);
+  }
+  .botao:active { transform: scale(0.97); }
+  .rosa { background: var(--rosa); color: var(--branco); }
+  .rosa:hover { background: var(--rosa-fundo); }
+  .limao { background: var(--limao); color: var(--tinta); }
+  .limao:hover { background: var(--branco); }
+  .contorno { border-color: currentColor; }
+  .contorno:hover { background: var(--branco); border-color: var(--branco); color: var(--tinta); }
+</style>

@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import { clientes } from '@/data/imagens';
+---
+<section class="marcas" aria-labelledby="t-marcas">
+  <div class="miolo cabeca">
+    <div class="titulos">
+      <p class="rotulo">Clientes</p>
+      <h2 id="t-marcas">Marcas que já trabalharam com a Vegas</h2>
+    </div>
+    <button type="button" class="pausa">Pausar logos</button>
+  </div>
+  <div class="janela">
+    {[false, true].map((copia) => (
+      <ul aria-hidden={copia ? 'true' : undefined}>
+        {clientes.map((c) => <li><Image src={c.src} alt={copia ? '' : c.alt} loading="eager" /></li>)}
+      </ul>
+    ))}
+  </div>
+</section>
+<style>
+  .marcas { padding-block: clamp(3rem, 5.5vw, 5rem); overflow: hidden; }
+  .cabeca { position: relative; margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+  .titulos { display: grid; gap: 0.45rem; max-width: 52rem; }
+  h2 { font-size: clamp(1.35rem, 2.1vw, 1.9rem); }
+  /* Controle para teclado e leitor de tela; com mouse ou toque, basta parar sobre os logos. */
+  .pausa { position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: 2; padding: 0.6rem 1rem; border: 0; background: var(--tinta); color: var(--branco); font-weight: 700; }
+  .pausa:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .janela { display: flex; width: max-content; }
+  ul { display: flex; flex: none; }
+  li { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; width: max(clamp(11rem, 17vw, 16rem), 7.8vw); height: clamp(5rem, 7.5vw, 6.75rem); padding-inline: clamp(1rem, 2vw, 2rem); }
+  img { width: auto; height: auto; max-width: 100%; max-height: min(100%, 4.25rem); object-fit: contain; }
+  @media (prefers-reduced-motion: no-preference) {
+    .janela { animation: passar 48s linear infinite; }
+    .marcas.parada .janela { animation-play-state: paused; }
+  }
+  /* No toque, o :hover fica preso depois do primeiro toque e impediria retomar. */
+  @media (hover: hover) { .janela:hover { animation-play-state: paused; } }
+  /* Com movimento reduzido, os 13 logos ficam parados e todos à vista. */
+  @media (prefers-reduced-motion: reduce) {
+    .pausa, ul[aria-hidden] { display: none; }
+    .janela { width: auto; }
+    ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 1.75rem; }
+  }
+  @keyframes passar { to { transform: translateX(-50%); } }
+</style>
+<script>
+  for (const secao of document.querySelectorAll<HTMLElement>('.marcas')) {
+    const botao = secao.querySelector<HTMLButtonElement>('.pausa')!;
+    const alternar = () => {
+      const parada = secao.classList.toggle('parada');
+      botao.textContent = parada ? 'Retomar logos' : 'Pausar logos';
+    };
+    botao.addEventListener('click', alternar);
+    secao.querySelector('.janela')!.addEventListener('pointerup', (evento) => {
+      if ((evento as PointerEvent).pointerType === 'touch') alternar();
+    });
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+import Trilho from '@/components/Trilho.astro';
+import Reel from '@/components/Reel.astro';
+import { reels, reelEvento } from '@/data/imagens';
+interface Props { titulo: string; nivel?: 'h1' | 'h2'; verTodos?: boolean }
+const { titulo, nivel = 'h2', verTodos = false } = Astro.props;
+const lista = [reels[0], reels[1], reelEvento, reels[2]];
+---
+<section class="secao fundo-tinta reels" aria-labelledby="t-reels">
+  <Trilho rotulo="vídeos feitos pela Vegas" etiqueta="Portfólio" titulo={titulo} id="t-reels" nivel={nivel}>
+    {verTodos && <a slot="ao-lado" class="link" href="/trabalhos/">Ver todos os trabalhos</a>}
+    {lista.map((r) => <Reel {...r} nivel={nivel === 'h1' ? 'h2' : 'h3'} />)}
+  </Trilho>
+</section>
+<style>
+  .reels { overflow: hidden; }
+</style>

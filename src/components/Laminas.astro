@@ -1,0 +1,90 @@
+---
+import { Picture } from 'astro:assets';
+import antony from '@/assets/equipe/antony.webp';
+import gabriel from '@/assets/equipe/gabriel.webp';
+import brincos from '@/assets/produtos/aureo-brincos.webp';
+import salada from '@/assets/produtos/cerrado-salada.webp';
+import relogio from '@/assets/produtos/aureo-relogio-estojo.webp';
+import casal from '@/assets/eventos/casamento-casal.webp';
+
+const laminas = [
+  { src: brincos, nome: 'Fotografia de produto', href: '/trabalhos/#fotografia', classe: 'brincos' },
+  { src: gabriel, nome: 'Produção audiovisual', href: '/servicos/#producao-de-conteudo', classe: 'gabriel' },
+  { src: salada, nome: 'Design e fotografia', href: '/servicos/#producao-de-conteudo', classe: 'salada' },
+  { src: casal, nome: 'Cobertura de eventos', href: '/eventos/', classe: 'casal' },
+  { src: relogio, nome: 'Trabalhos da Vegas', href: '/trabalhos/', classe: 'relogio' },
+  { src: antony, nome: 'Quem faz a Vegas', href: '/sobre/', classe: 'antony' },
+];
+---
+<div class="palco">
+<ul class="laminas">
+  {laminas.map((l, i) => (
+    <li class:list={['lamina', l.classe]}>
+      <a href={l.href}>
+        <Picture src={l.src} alt="" formats={['avif']} fallbackFormat="webp" widths={[360, 560, 833]} sizes="(max-width: 52rem) 60vw, 34rem" loading={i < 4 ? 'eager' : 'lazy'} />
+        <span>{l.nome}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+</div>
+<style>
+  .palco { container-type: size; min-height: 15rem; }
+  .laminas {
+    --alt: 100cqh;
+    --corte: calc(var(--alt) * var(--inclinacao));
+    --fresta: 0.6rem;
+    display: flex; height: 100%; overflow: hidden;
+  }
+  .lamina {
+    position: relative; flex: 1 1 0; min-width: 0; height: 100%;
+    margin-inline-start: calc(var(--fresta) - var(--corte));
+    clip-path: polygon(var(--corte) 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+    transition: flex-grow 0.6s var(--saida);
+  }
+  .lamina:last-child { margin-inline-end: calc(var(--corte) * -1); }
+  /* Larguras desiguais: ritmo de montagem, não de grade. */
+  .lamina:nth-child(2) { flex-grow: 1.35; }
+  .lamina:nth-child(4) { flex-grow: 1.2; }
+  .lamina:nth-child(5) { flex-grow: 0.9; }
+  .lamina a { display: block; height: 100%; color: var(--branco); text-decoration: none; }
+  .lamina :global(picture) { height: 100%; }
+  .lamina :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .brincos :global(img) { object-position: 50% 52%; }
+  .gabriel :global(img) { object-position: 47% 50%; }
+  .salada :global(img) { object-position: 50% 45%; }
+  .casal :global(img) { object-position: 52% 50%; }
+  .relogio :global(img) { object-position: 50% 45%; }
+  .antony :global(img) { object-position: 42% 20%; }
+  .lamina a::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(23 21 27 / 0.82)); }
+  .lamina span {
+    position: absolute; z-index: 1; inset-block-end: 1.1rem; inset-inline-start: 1.4rem; inset-inline-end: calc(var(--corte) + 0.4rem);
+    font-weight: 700; line-height: 1.2;
+  }
+  .lamina:first-child span { inset-inline-start: calc(var(--corte) - var(--fresta) + var(--margem) * 0.4); }
+  .lamina a:focus-visible { outline: none; }
+  .lamina a:focus-visible span { outline: 3px solid var(--branco); outline-offset: 5px; }
+  @media (hover: hover) { .laminas .lamina:hover { flex-grow: 2.1; } }
+  .laminas .lamina:focus-within { flex-grow: 2.1; }
+
+  @media (max-width: 64rem) { .lamina:nth-child(5) { display: none; } }
+  @media (max-width: 52rem) {
+    .laminas { --fresta: 0.4rem; }
+    .lamina:nth-child(3), .lamina:nth-child(6) { display: none; }
+    .lamina:nth-child(4) { margin-inline-end: calc(var(--corte) * -1); }
+    .lamina:nth-child(-n + 4) { flex-grow: 1; }
+    .lamina:first-child { flex-grow: 1.15; }
+    .lamina span { font-size: 0.95rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lamina { animation: abrir 0.9s var(--saida) backwards; }
+    .lamina:nth-child(2) { animation-delay: 0.07s; }
+    .lamina:nth-child(3) { animation-delay: 0.14s; }
+    .lamina:nth-child(4) { animation-delay: 0.21s; }
+    .lamina:nth-child(5) { animation-delay: 0.28s; }
+    .lamina:nth-child(6) { animation-delay: 0.35s; }
+  }
+  @keyframes abrir {
+    from { clip-path: polygon(var(--corte) 0, var(--corte) 0, 0 100%, 0 100%); }
+  }
+</style>

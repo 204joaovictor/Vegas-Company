@@ -1,0 +1,74 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Trilho from '@/components/Trilho.astro';
+import { produtos } from '@/data/imagens';
+const grupos = await Promise.all(produtos.map(async (g) => ({
+  ...g, fotos: await Promise.all(g.fotos.map(async (f) => ({ ...f, grande: (await getImage({ src: f.src, format: 'webp', quality: 90 })).src }))),
+})));
+---
+<Trilho rotulo="fotografias de produto" etiqueta="Portfólio" titulo="Fotografia de produto" id="t-foto">
+  {grupos.flatMap((g) => g.fotos.map((f) => (
+    <li><a href={f.grande} data-foto data-cliente={g.cliente}>
+      <Picture src={f.src} alt={f.alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 703]} sizes="(max-width: 40rem) 62vw, 22rem" />
+      <span class="so-leitor">Ampliar foto</span>
+    </a></li>
+  )))}
+</Trilho>
+<dialog id="visor" aria-label="Foto ampliada" class="fundo-tinta">
+  <div class="barra"><p id="visor-legenda" aria-live="polite"></p><button type="button" data-acao="fechar">Fechar</button></div>
+  <img alt="" />
+  <div class="barra"><button type="button" data-acao="anterior">Anterior</button><span id="visor-posicao"></span><button type="button" data-acao="proxima">Próxima</button></div>
+</dialog>
+<style>
+  li { width: clamp(13rem, 62vw, 22rem); }
+  a { display: block; overflow: hidden; aspect-ratio: 2 / 3; }
+  a :global(picture) { height: 100%; }
+  a :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 0.3s var(--saida); }
+  a:hover :global(img) { scale: 1.03; }
+  a:focus-visible { outline-offset: -5px; }
+  @media (min-width: 40.01rem) { li { width: clamp(14rem, 21vw, 19rem); } }
+
+  dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem var(--margem); border: 0; }
+  dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1rem; }
+  dialog::backdrop { background: var(--tinta); }
+  dialog img { width: 100%; height: 100%; object-fit: contain; }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  button { min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 2px solid var(--fio); border-radius: 0.3rem; background: none; font-weight: 700; cursor: pointer; }
+  button:hover { background: var(--branco); color: var(--tinta); }
+</style>
+<script>
+  const visor = document.querySelector<HTMLDialogElement>('#visor');
+  const fotos = [...document.querySelectorAll<HTMLAnchorElement>('[data-foto]')];
+  if (visor && fotos.length) {
+    const imagem = visor.querySelector('img')!;
+    const legenda = visor.querySelector('#visor-legenda')!;
+    const posicao = visor.querySelector('#visor-posicao')!;
+    let atual = 0;
+    const mostrar = (indice: number) => {
+      atual = (indice + fotos.length) % fotos.length;
+      const foto = fotos[atual];
+      const descricao = foto.querySelector('img')?.alt ?? '';
+      imagem.src = foto.href;
+      imagem.alt = descricao;
+      legenda.textContent = `${foto.dataset.cliente}: ${descricao}`;
+      posicao.textContent = `${atual + 1} de ${fotos.length}`;
+    };
+    fotos.forEach((foto, i) => foto.addEventListener('click', (evento) => {
+      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      mostrar(i);
+      visor.showModal();
+    }));
+    visor.addEventListener('click', (evento) => {
+      const acao = (evento.target as HTMLElement).dataset.acao;
+      if (acao === 'fechar') visor.close();
+      if (acao === 'anterior') mostrar(atual - 1);
+      if (acao === 'proxima') mostrar(atual + 1);
+    });
+    visor.addEventListener('keydown', (evento) => {
+      if (evento.key === 'ArrowLeft') mostrar(atual - 1);
+      if (evento.key === 'ArrowRight') mostrar(atual + 1);
+    });
+    visor.addEventListener('close', () => fotos[atual].focus());
+  }
+</script>

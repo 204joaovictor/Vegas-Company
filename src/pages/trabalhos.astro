@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import Reels from '@/components/Reels.astro';
+import Galeria from '@/components/Galeria.astro';
+import Marcas from '@/components/Marcas.astro';
+import Chamada from '@/components/Chamada.astro';
+import { mensagens } from '@/data/site';
+---
+<Base titulo="Trabalhos: Reels e fotografia de produto | Vegas Company" descricao="Reels, cobertura audiovisual e fotografia de produto feitos pela Vegas Company para marcas como Ronã Contadores, Clube Benlit, Áureo e Cerrado Foods." fundo="tinta">
+  <div class="primeira"><Reels titulo="Trabalhos da Vegas" nivel="h1" /></div>
+  <section class="secao" id="fotografia" aria-labelledby="t-foto"><Galeria /></section>
+  <Marcas />
+  <Chamada mensagem={mensagens.trabalhos} />
+</Base>
+<style>
+  .primeira :global(.secao) { padding-top: clamp(2rem, 4vw, 3.5rem); }
+</style>

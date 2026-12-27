@@ -1,19 +1,27 @@
-# Site da Vegas Company
+# Vegas Company
 
-Requer Node 22 ou mais novo.
+Site institucional da Vegas Company, desenvolvido com Astro e TypeScript. O site é pré-renderizado como arquivos estáticos em `dist/`.
+
+## Desenvolvimento local
+
+Requer Node.js 22 ou mais novo.
 
 ```bash
-npm install
-npm run dev              # desenvolvimento
-npm run build            # verifica tipos e gera dist/
-npm run preview          # serve dist/ em http://localhost:4321
-npm test                 # Playwright e axe, em computador e celular
-npm run test:lighthouse  # com o preview rodando
+npm ci
+npm run dev
+npm run build
+npm run preview
 ```
 
-Para rever a abertura: `http://localhost:4321/?abertura`.
+## Estrutura
 
-Textos e contatos ficam em `src/data/site.ts`; imagens, em `src/data/imagens.ts`.
-Mais detalhes em `../docs/arquitetura.md`.
+- `src/pages/`: páginas do site.
+- `src/components/`: componentes Astro reutilizados.
+- `src/data/`: textos, contatos, métricas e referências de imagens.
+- `src/assets/`: imagens e fontes processadas pelo Astro.
+- `public/`: arquivos servidos sem transformação.
 
-**Antes de publicar:** veja as pendências de validação em `../docs/relatorio-de-testes.md`.
+## Publicação
+
+O projeto será conectado ao Cloudflare Workers Builds pelo diretório raiz deste repositório. O build usa `npm run build` e gera `dist/`.
+

@@ -1,0 +1,24 @@
+---
+import { perguntas } from '@/data/site';
+---
+<section class="secao" aria-labelledby="t-perguntas">
+  <div class="miolo grade">
+    <h2 id="t-perguntas">Como é trabalhar com a Vegas?</h2>
+    <div>
+      {perguntas.map((p, i) => (
+        <details open={i === 0}><summary>{p.pergunta}</summary><p class="suave">{p.resposta}</p></details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .grade { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2.5rem clamp(2rem, 7vw, 7rem); }
+  details { border-bottom: 1px solid var(--linha); }
+  summary { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 1.35rem; font: 700 var(--t3)/1.25 var(--texto); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.25rem; background: linear-gradient(var(--rosa), var(--rosa)) center / 100% 3px no-repeat, linear-gradient(var(--rosa), var(--rosa)) center / 3px 100% no-repeat; transition: background-size 0.25s; }
+  details[open] summary::after { background-size: 100% 3px, 3px 0; }
+  summary:hover { color: var(--rosa); }
+  details p { padding-bottom: 1.6rem; max-width: 60ch; }
+  @media (max-width: 52rem) { .grade { grid-template-columns: 1fr; } }
+</style>

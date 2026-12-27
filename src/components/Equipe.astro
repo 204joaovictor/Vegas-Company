@@ -1,0 +1,31 @@
+---
+import { Picture } from 'astro:assets';
+import Trilho from '@/components/Trilho.astro';
+import { equipe } from '@/data/imagens';
+interface Props { titulo: string; nivel?: 'h1' | 'h2' }
+const { titulo, nivel = 'h2' } = Astro.props;
+const Nome = nivel === 'h1' ? 'h2' : 'h3';
+---
+<Trilho rotulo="equipe da Vegas" etiqueta="Equipe" titulo={titulo} id="t-equipe" nivel={nivel} soCelular>
+  {equipe.map((p) => (
+    <li class={p.foco}>
+      <div class="foto"><Picture src={p.src} alt={p.alt} formats={['avif']} fallbackFormat="webp" widths={[360, 560, 829]} sizes="(max-width: 52rem) 72vw, 30vw" /></div>
+      <Nome class="nome">{p.nome}</Nome>
+      <p class="suave">{p.cargo}</p>
+      <a class="link" href={`https://www.instagram.com/${p.arroba}/`} aria-label={`@${p.arroba}, Instagram de ${p.nome}`}>@{p.arroba}</a>
+    </li>
+  ))}
+</Trilho>
+<style>
+  li { width: clamp(15rem, 72vw, 20rem); }
+  .foto { aspect-ratio: 4 / 5; overflow: hidden; background: var(--linha); }
+  .foto :global(picture) { height: 100%; }
+  .foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .gabriel :global(img) { object-position: 44% 50%; }
+  .camila :global(img) { object-position: 45% 50%; }
+  /* A foto do Antony mostra a cena inteira: aproxima para o rosto ter peso igual aos demais. */
+  .antony :global(img) { object-position: 52% 0; transform: scale(1.75); transform-origin: 54% 12%; }
+  .nome { margin-top: 1.1rem; font: 700 var(--t3)/1.2 var(--texto); letter-spacing: -0.012em; }
+  .link { display: inline-block; margin-top: 0.25rem; }
+  @media (min-width: 52.01rem) { li { width: auto; } }
+</style>

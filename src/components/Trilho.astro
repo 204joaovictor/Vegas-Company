@@ -1,0 +1,66 @@
+---
+// Lista que rola na horizontal: arrasta no celular, botões e teclado no computador.
+interface Props { rotulo: string; titulo?: string; etiqueta?: string; id?: string; nivel?: 'h1' | 'h2' | 'h3'; soCelular?: boolean }
+const { rotulo, titulo, etiqueta, id, nivel: Titulo = 'h2', soCelular = false } = Astro.props;
+---
+<div class:list={['trilho', soCelular && 'so-celular']} data-trilho>
+  <div class="miolo cabeca">
+    {titulo && <div class="titulos">{etiqueta && <p class="rotulo">{etiqueta}</p>}<Titulo id={id}>{titulo}</Titulo></div>}
+    <slot name="ao-lado" />
+    <div class="setas" hidden>
+      <button type="button" data-passo="-1" aria-label={`Voltar em ${rotulo}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+      <button type="button" data-passo="1" aria-label={`Avançar em ${rotulo}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+    </div>
+  </div>
+  <ul class="faixa" role="list" tabindex="0" aria-label={rotulo}><slot /></ul>
+</div>
+<style>
+  .cabeca { display: flex; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; flex-wrap: wrap; margin-bottom: clamp(1.5rem, 3vw, 2.75rem); }
+  .titulos { display: grid; gap: 0.45rem; }
+  .setas { display: flex; gap: 0.5rem; margin-inline-start: auto; }
+  .setas[hidden] { display: none; }
+  button { display: grid; place-items: center; width: 3rem; height: 3rem; border: 2px solid currentColor; border-radius: 0.3rem; background: none; cursor: pointer; transition: background-color 0.2s, color 0.2s, opacity 0.2s; }
+  button:hover:not([aria-disabled='true']) { background: var(--limao); border-color: var(--limao); color: #110d15; }
+  button[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+  button svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .faixa {
+    position: relative;
+    --lado: max(var(--margem), (100% - 82rem) / 2);
+    display: flex; gap: var(--vao, clamp(0.75rem, 1.4vw, 1.25rem)); overflow-x: auto; overscroll-behavior-x: contain;
+    padding-inline: var(--lado); scroll-padding-inline: var(--lado);
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .faixa::-webkit-scrollbar { display: none; }
+  .faixa:focus-visible { outline-offset: -4px; }
+  .faixa > :global(*) { flex: none; scroll-snap-align: start; }
+  @media (max-width: 40rem) { .setas { display: none; } }
+  @media (min-width: 52.01rem) {
+    .so-celular .faixa { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--calha); overflow: visible; }
+  }
+</style>
+<script>
+  for (const trilho of document.querySelectorAll<HTMLElement>('[data-trilho]')) {
+    const faixa = trilho.querySelector<HTMLElement>('.faixa')!;
+    const setas = trilho.querySelector<HTMLElement>('.setas')!;
+    const [voltar, avancar] = setas.querySelectorAll('button');
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const atualizar = () => {
+      const fim = faixa.scrollWidth - faixa.clientWidth;
+      const rola = fim > 4;
+      setas.hidden = !rola;
+      // Sem conteúdo para rolar, a faixa não precisa ser uma parada do teclado.
+      faixa.tabIndex = rola ? 0 : -1;
+      voltar.setAttribute('aria-disabled', String(faixa.scrollLeft <= 4));
+      avancar.setAttribute('aria-disabled', String(faixa.scrollLeft >= fim - 4));
+    };
+    setas.addEventListener('click', (evento) => {
+      const passo = Number((evento.target as HTMLElement).closest('button')?.dataset.passo ?? 0);
+      const item = faixa.firstElementChild as HTMLElement | null;
+      if (passo && item) faixa.scrollBy({ left: passo * (item.offsetWidth + 16), behavior: calmo.matches ? 'auto' : 'smooth' });
+    });
+    faixa.addEventListener('scroll', atualizar, { passive: true });
+    new ResizeObserver(atualizar).observe(faixa);
+    atualizar();
+  }
+</script>

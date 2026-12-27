@@ -1,0 +1,58 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Botao from '@/components/Botao.astro';
+import Chamada from '@/components/Chamada.astro';
+import { entregasEvento, linkWhatsapp, mensagens } from '@/data/site';
+import { reels, reelEvento } from '@/data/imagens';
+import Trilho from '@/components/Trilho.astro';
+import Reel from '@/components/Reel.astro';
+import casal from '@/assets/eventos/casamento-casal.webp';
+const reelsEventos = [reels[1], reelEvento];
+---
+<Base titulo="Cobertura de eventos: vídeo, foto e Stories | Vegas Company" descricao="Aftermovie, cobertura fotográfica e Stories em tempo real. A Vegas registra o evento e leva o conteúdo às redes sociais." fundo="tinta">
+  <section class="fundo-tinta topo-pagina">
+    <div class="miolo grade">
+      <div>
+        <p class="rotulo">Eventos</p>
+        <h1>O evento acaba. <br />O conteúdo continua.</h1>
+        <p class="lead suave">Registramos os principais momentos e produzimos conteúdo para levar a energia do evento às redes sociais e prolongar seu impacto.</p>
+        <Botao href={linkWhatsapp(mensagens.eventos)}>Falar sobre eventos</Botao>
+      </div>
+      <Picture src={casal} alt="Casal se beija sob um arco de flores durante a celebração do casamento" formats={['avif']} fallbackFormat="webp" widths={[480, 720, 900]} sizes="(max-width: 52rem) 90vw, 44rem" loading="eager" />
+    </div>
+  </section>
+  <section class="secao" aria-labelledby="t-entregas">
+    <div class="miolo">
+      <h2 id="t-entregas">O que entregamos</h2>
+      <ul class="entregas">{entregasEvento.map((e) => <li><h3>{e.nome}</h3><p class="suave">{e.descricao}</p></li>)}</ul>
+      <p class="lead fecho">Agilidade para publicar em tempo real e cuidado audiovisual para valorizar a marca em cada registro.</p>
+    </div>
+  </section>
+  <section class="secao fundo-tinta reels-secao" aria-labelledby="t-reels">
+    <Trilho rotulo="vídeos de eventos" titulo="Reels de eventos" id="t-reels">
+      {reelsEventos.map((r) => <Reel {...r} />)}
+    </Trilho>
+  </section>
+  <Chamada mensagem={mensagens.eventos} />
+</Base>
+<style>
+  .topo-pagina { padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--secao); }
+  .grade { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  h1 { font-size: clamp(1.9rem, 3.7vw, 3.6rem); }
+  .lead { margin-block: 1.5rem 2rem; }
+  .grade .rotulo { margin-bottom: 0.65rem; }
+  .entregas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem var(--calha); margin-top: 2.5rem; }
+  .entregas li { padding-top: 1.25rem; border-top: 3px solid var(--tinta); }
+  .entregas p { margin-top: 0.5rem; }
+  .fecho { margin-block: 3rem 0; max-width: 46ch; font-weight: 600; }
+  .reels-secao { overflow: hidden; }
+  /* São só dois vídeos: no computador, o título fica ao lado deles e a faixa ocupa a largura toda. */
+  @media (min-width: 64rem) {
+    .reels-secao :global(.trilho) { display: grid; grid-template-columns: 1fr auto; gap: var(--calha); width: min(100% - 2 * var(--margem), 82rem); margin-inline: auto; }
+    .reels-secao :global(.cabeca) { width: auto; margin: 0; align-items: start; }
+    .reels-secao :global(.faixa) { --lado: 0px; }
+  }
+  @media (max-width: 52rem) { .grade { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .entregas { grid-template-columns: 1fr; } }
+</style>

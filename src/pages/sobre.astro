@@ -1,0 +1,18 @@
+---
+import Base from '@/layouts/Base.astro';
+import Equipe from '@/components/Equipe.astro';
+import Numeros from '@/components/Numeros.astro';
+import Marcas from '@/components/Marcas.astro';
+import Chamada from '@/components/Chamada.astro';
+---
+<Base titulo="A Vegas: equipe e resultados | Vegas Company" descricao="Conheça Antony, Gabriel e Camila, que estão à frente da Vegas Company, e o alcance do trabalho feito para os clientes.">
+  <section class="topo-pagina">
+    <Equipe titulo="Quem está à frente da Vegas" nivel="h1" />
+  </section>
+  <Numeros />
+  <Marcas />
+  <Chamada />
+</Base>
+<style>
+  .topo-pagina { padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--secao); }
+</style>

@@ -1,0 +1,41 @@
+---
+import { metodo } from '@/data/site';
+const dias = Array.from({ length: 22 });
+---
+<section class="secao fundo-tinta" id="metodo" aria-labelledby="t-metodo">
+  <div class="miolo">
+    <div class="abre">
+      <h2 id="t-metodo">Do conteúdo à venda</h2>
+      <p class="lead suave">É o que chamamos de Método ADV: atração, direção e vendas, nesta ordem.</p>
+    </div>
+    <ol class="etapas">
+      {metodo.map((m) => <li><h3>{m.nome}</h3><p class="suave">{m.descricao}</p></li>)}
+    </ol>
+    <div class="maquina">
+      <h3>Máquina de Conteúdo de 22 dias</h3>
+      <div class="dias" aria-hidden="true">{dias.map(() => <i></i>)}</div>
+      <p class="suave">Do alinhamento à aprovação e ao agendamento.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .abre { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem var(--calha); align-items: end; }
+  .etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem var(--calha); margin-block: clamp(3rem, 5vw, 4.5rem); }
+  .etapas h3 { font: italic 800 clamp(1.6rem, 2.6vw, 2.4rem)/1.1 var(--titulo); letter-spacing: -0.025em; }
+  .etapas p { margin-top: 0.75rem; max-width: 32ch; }
+  .maquina h3 { margin-bottom: 1.25rem; }
+  .maquina p { margin-top: 1.1rem; }
+  /* Vinte e duas barras, uma por dia, na inclinação do logo. */
+  .dias { display: grid; grid-template-columns: repeat(22, 1fr); gap: clamp(0.15rem, 0.6vw, 0.6rem); height: clamp(4rem, 9vw, 8rem); padding-inline: calc(clamp(4rem, 9vw, 8rem) * 0.088); }
+  .dias i { background: var(--limao); transform: skewX(-10deg); transform-origin: center; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .dias { view-timeline: --dias block; }
+      .dias i { animation: encher linear both; animation-timeline: --dias; animation-range: entry 60% cover 55%; }
+      .dias i:nth-child(n + 8) { animation-range: entry 90% cover 60%; }
+      .dias i:nth-child(n + 15) { animation-range: cover 25% cover 65%; }
+    }
+  }
+  @keyframes encher { from { transform: skewX(-10deg) scaleY(0.06); } }
+  @media (max-width: 52rem) { .abre, .etapas { grid-template-columns: 1fr; } }
+</style>

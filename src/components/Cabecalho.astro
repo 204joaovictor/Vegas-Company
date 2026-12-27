@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/marca/logo.webp';
+import logoClaro from '@/assets/marca/logo-claro.webp';
+import { menu } from '@/data/site';
+
+interface Props { fundo: 'rosa' | 'branco' | 'tinta' }
+const { fundo } = Astro.props;
+const marca = fundo === 'branco' ? logo : logoClaro;
+const atual = Astro.url.pathname;
+---
+<header class:list={['topo', `fundo-${fundo}`]}>
+  <div class="miolo linha">
+    <a href="/" class="marca" aria-label="Vegas Company, início">
+      <Image src={marca} alt="" width={260} height={84} loading="eager" />
+    </a>
+    <nav class="principal" aria-label="Principal">
+      <ul>
+        {menu.map((item) => (
+          <li><a href={item.href} aria-current={atual === item.href ? 'page' : undefined}>{item.nome}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a href="/contato/" class="falar" aria-current={atual === '/contato/' ? 'page' : undefined}>Falar com a Vegas</a>
+    <button type="button" class="abrir" aria-haspopup="dialog">Menu</button>
+  </div>
+</header>
+
+<dialog id="menu-celular" class="fundo-rosa painel" aria-label="Menu">
+  <div class="painel-topo miolo">
+    <Image src={logoClaro} alt="Vegas Company" width={260} height={84} class="painel-logo" />
+    <button type="button" class="fechar">Fechar</button>
+  </div>
+  <nav class="miolo" aria-label="Menu do celular">
+    <ul>
+      <li><a href="/">Início</a></li>
+      {menu.map((item) => <li><a href={item.href}>{item.nome}</a></li>)}
+      <li><a href="/contato/">Contato</a></li>
+    </ul>
+  </nav>
+</dialog>
+
+<style>
+  .topo { position: sticky; top: 0; z-index: 20; }
+  .linha { display: flex; align-items: center; gap: 2.5rem; min-height: var(--topo); }
+  .marca { flex: none; padding-block: 0.5rem; }
+  .marca img, .painel-logo { width: 7.6rem; height: auto; }
+  .principal { margin-inline-start: auto; }
+  .principal ul { display: flex; gap: clamp(1.25rem, 2.2vw, 2rem); }
+  .principal a, .falar { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .principal a { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.5rem) / 0 2px no-repeat; transition: background-size 0.3s var(--saida); }
+  .principal a:hover, .principal a[aria-current] { background-size: 100% 2px; }
+  .falar, .abrir, .painel button {
+    min-height: 2.75rem; padding: 0.5rem 1.15rem; border-radius: 0.3rem; border: 2px solid currentColor;
+    background: none; font-weight: 700; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .falar:hover, .falar[aria-current] { background: var(--limao); border-color: var(--limao); color: var(--tinta); }
+  .fundo-branco .falar { background: var(--tinta); border-color: var(--tinta); color: var(--branco); }
+  .fundo-branco .falar:hover { background: var(--rosa); border-color: var(--rosa); }
+  .abrir { display: none; margin-inline-start: auto; }
+
+  .painel { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; }
+  .painel-topo { display: flex; justify-content: space-between; align-items: center; min-height: var(--topo); }
+  .painel li a { display: block; padding-block: 0.7rem; font: italic 800 clamp(2rem, 9.5vw, 3.2rem)/1.1 var(--titulo); letter-spacing: -0.025em; text-decoration: none; }
+  .painel nav { padding-block: 2rem; }
+
+  @media (max-width: 56rem) {
+    .principal, .falar { display: none; }
+    .abrir { display: block; }
+  }
+</style>
+<script>
+  // Como diálogo modal, o foco fica preso no menu e volta ao botão quando ele fecha.
+  const menu = document.querySelector<HTMLDialogElement>('#menu-celular')!;
+  document.querySelector('.abrir')!.addEventListener('click', () => menu.showModal());
+  menu.querySelector('.fechar')!.addEventListener('click', () => menu.close());
+</script>

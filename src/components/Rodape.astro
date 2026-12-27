@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/marca/logo-claro.webp';
+import { menuRodape, instagram, linkWhatsapp, mensagens } from '@/data/site';
+---
+<footer class="fundo-tinta">
+  <div class="miolo grade">
+    <a href="/" class="marca" aria-label="Vegas Company, início"><Image src={logo} alt="" width={320} height={103} /></a>
+    <nav aria-label="Rodapé">
+      <ul>{menuRodape.map((item) => <li><a href={item.href}>{item.nome}</a></li>)}</ul>
+    </nav>
+    <ul class="canais">
+      <li><a href={linkWhatsapp(mensagens.geral)}>WhatsApp</a></li>
+      <li><a href={instagram}>Instagram</a></li>
+    </ul>
+    <p class="suave">© 2026 Vegas Company</p>
+  </div>
+</footer>
+<style>
+  .grade { display: grid; grid-template-columns: 1fr 2fr auto; gap: 2.5rem var(--calha); padding-block: 4rem 2rem; }
+  .marca { justify-self: start; }
+  .marca img { width: 10rem; height: auto; }
+  nav ul { columns: 2; }
+  a:not(.marca) { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  a:not(.marca):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .canais a { font-weight: 700; }
+  p { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid var(--fio); font-size: 0.95rem; }
+  @media (max-width: 48rem) { .grade { grid-template-columns: 1fr; } }
+</style>

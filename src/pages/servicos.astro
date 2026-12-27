@@ -1,0 +1,54 @@
+---
+import { Picture } from 'astro:assets';
+import gabriel from '@/assets/equipe/gabriel.webp';
+import Base from '@/layouts/Base.astro';
+import Metodo from '@/components/Metodo.astro';
+import Perguntas from '@/components/Perguntas.astro';
+import Chamada from '@/components/Chamada.astro';
+import { servicos } from '@/data/site';
+---
+<Base titulo="Serviços de marketing e produção de conteúdo | Vegas Company" descricao="Assessoria estratégica, redes sociais, tráfego pago, consultoria, produção audiovisual, design e fotografia. Conheça o Método ADV da Vegas Company.">
+  <section class="abre">
+    <div class="miolo">
+      <p class="rotulo">Serviços</p>
+      <h1>Seu time de marketing</h1>
+      <p class="lead suave">A Vegas reúne planejamento, criação e execução para que sua empresa seja vista, lembrada e escolhida pelo cliente certo.</p>
+    </div>
+    <Picture src={gabriel} alt="Gabriel, da Vegas, operando uma câmera com estabilizador em um evento" formats={['avif']} fallbackFormat="webp" widths={[480, 720, 880]} sizes="(max-width: 52rem) 100vw, 46vw" loading="eager" />
+  </section>
+  <section class="lista">
+    <div class="miolo">
+      {servicos.map((g) => (
+        <div class="grupo" id={g.id}>
+          <h2>{g.nome}</h2>
+          <dl>{g.itens.map((s) => <div><dt>{s.nome}</dt><dd class="suave">{s.descricao}</dd></div>)}</dl>
+        </div>
+      ))}
+    </div>
+  </section>
+  <Metodo />
+  <Perguntas />
+  <Chamada />
+</Base>
+<style>
+  .abre { --alt: clamp(20rem, 33vw, 31rem); position: relative; display: grid; align-items: center; min-height: var(--alt); }
+  .abre .miolo > * { max-width: min(46%, 38rem); }
+  .abre .rotulo { margin-bottom: 0.65rem; }
+  .abre :global(picture) { position: absolute; inset: 0 0 0 auto; width: 46%; clip-path: polygon(calc(var(--alt) * var(--inclinacao)) 0, 100% 0, 100% 100%, 0 100%); }
+  .abre :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 40%; }
+  .lead { margin-top: 1.5rem; }
+  .lista { padding-block: clamp(3rem, 6vw, 5.5rem) var(--secao); }
+  .grupo { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem var(--calha); padding-top: 1.75rem; border-top: 3px solid var(--tinta); }
+  .grupo + .grupo { margin-top: clamp(3rem, 5vw, 5rem); }
+  h2 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+  dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem var(--calha); padding-bottom: 1.4rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--linha); }
+  dl > div:last-child { margin-bottom: 0; }
+  dt { font: 700 var(--t3)/1.25 var(--texto); letter-spacing: -0.012em; }
+  @media (max-width: 52rem) {
+    .abre { min-height: 0; gap: 2rem; padding-top: 2.5rem; }
+    .abre .miolo > * { max-width: 38ch; }
+    .abre :global(picture) { position: static; width: 100%; height: 17rem; clip-path: polygon(3rem 0, 100% 0, 100% 100%, 0 100%); }
+  }
+  @media (max-width: 52rem) { .grupo { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { dl > div { grid-template-columns: 1fr; } }
+</style>

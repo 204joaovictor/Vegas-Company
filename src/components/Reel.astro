@@ -1,0 +1,56 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { cliente: string; tipo: string; descricao: string; src: ImageMetadata; href: string; foco: string; nivel?: 'h2' | 'h3' }
+const { cliente, tipo, descricao, src, href, foco, nivel: Titulo = 'h3' } = Astro.props;
+---
+<li class="reel">
+  <a href={href}>
+    <div class:list={['quadro', foco]}>
+      <Picture src={src} alt="" formats={['avif']} fallbackFormat="webp" widths={[360, 540, 720]} sizes="(max-width: 40rem) 78vw, 27rem" />
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15L20 12z" /></svg>
+    </div>
+    <div class="dados">
+      <p class="tipo">{tipo}</p>
+      <Titulo class="nome">{cliente}</Titulo>
+      <p class="suave">{descricao}</p>
+      <span class="link">Assistir no Instagram</span>
+    </div>
+  </a>
+</li>
+<style>
+  .reel { --larg: clamp(16.5rem, 78vw, 19rem); --alt: calc(var(--larg) * 1.28); --corte: calc(var(--alt) * var(--inclinacao)); width: var(--larg); }
+  /* As lâminas se encaixam: cada quadro avança sobre a inclinação do anterior. */
+  .reel + .reel { margin-inline-start: calc(var(--corte) * -0.8); }
+  a { display: block; text-decoration: none; }
+  .quadro {
+    position: relative; height: var(--alt); overflow: hidden; background: var(--tinta);
+    clip-path: polygon(var(--corte) 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+  }
+  .quadro :global(picture) { display: block; height: 100%; }
+  .quadro :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 0.3s var(--saida); }
+  /* Enquadramentos que tiram de cena a legenda gravada no vídeo. */
+  .rona :global(img) { object-position: 50% 0; transform: scale(1.28); transform-origin: 50% 0; }
+  .benlit :global(img) { object-position: 52% 0; transform: scale(1.5); transform-origin: 52% 0; }
+  .mix :global(img) { object-position: 32% 50%; }
+  /* A capa da Vegas tem fundo preto: no modo tela, ele vira o rosa e a arte fica por cima. */
+  .vegas { background: var(--rosa); }
+  .vegas :global(img) { mix-blend-mode: screen; }
+  a:hover .quadro :global(img) { scale: 1.03; }
+  svg {
+    position: absolute; inset-inline-start: 1.4rem; inset-block-end: 1.25rem; width: 3.5rem; padding: 0.95rem;
+    background: var(--limao); fill: #110d15; border-radius: 0.3rem; transition: background-color 0.2s, transform 0.25s var(--saida);
+  }
+  a:hover svg { background: var(--branco); transform: scale(1.08); }
+  .dados { padding: 1.35rem calc(var(--corte) * 0.8 + 0.75rem) 0 0; }
+  .tipo { margin: 0 0 0.45rem; color: var(--limao); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.065em; line-height: 1.35; text-transform: uppercase; }
+  .nome { font: italic 800 clamp(1.35rem, 1.9vw, 1.7rem)/1.1 var(--titulo); letter-spacing: -0.02em; }
+  p { margin-block: 0.6rem 0.35rem; }
+  .link { display: inline-block; }
+  /* O contorno no card inteiro sairia cortado pelo trilho: o foco aparece no texto do link e no play. */
+  a:focus-visible { outline: none; }
+  a:focus-visible .link { outline: 3px solid var(--foco); outline-offset: 5px; }
+  a:focus-visible svg { background: var(--branco); }
+  a:hover .link { background-size: 45% 2px; }
+  @media (min-width: 40.01rem) { .reel { --larg: clamp(20rem, 29vw, 27rem); } }
+</style>
